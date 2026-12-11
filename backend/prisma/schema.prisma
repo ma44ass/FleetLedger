@@ -14,6 +14,11 @@ enum Carburant {
   ELECTRIQUE
 }
 
+enum BoiteVitesse {
+  MANUELLE
+  AUTOMATIQUE
+}
+
 enum EtatAchat {
   NEUF
   OCCASION
@@ -34,6 +39,7 @@ model Vehicule {
   annee Int
   couleur String?
   carburant Carburant
+  boiteVitesse  BoiteVitesse
   etatAchat EtatAchat @map("etat_achat")
   dateAchat DateTime  @map("date_achat")
   garantieExpireLe  DateTime? @map("garantie_expire_le")
