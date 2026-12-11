@@ -151,7 +151,12 @@ vite.config.ts.timestamp-*
 # Turbo Repo (https://turborepo.dev/)
 .turbo
 
+
+backend/generated/prisma/
+
 # Nx (https://nx.dev/)
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+package-lock.json*
