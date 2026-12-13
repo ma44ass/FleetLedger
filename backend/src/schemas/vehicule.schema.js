@@ -18,8 +18,7 @@ export function normalizeImmatriculation(raw) {
 
 const currentYear = new Date().getFullYear();
 
-export const createVehiculeSchema = z
-  .object({
+export const createVehiculeSchema = z.object({
     immatriculation: z
       .string({ error: "L'immatriculation est obligatoire." })
       .transform(normalizeImmatriculation)

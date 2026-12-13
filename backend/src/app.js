@@ -1,28 +1,27 @@
 import express from "express";
-import { prisma } from "./db/prisma.js";
+import { createVehiculeService } from "./services/vehicule.service.js";
+import { createVehiculeController } from "./controllers/vehicule.controller.js";
+import { createVehiculeRouter } from "./routes/vehicule.routes.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
-const app = express();
-app.use(express.json());
 
-app.get("/health", async (req, res, next) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    res.status(200).json({
-      status: "ok",
-      db: "connected",
-    });
-  } catch (err) {
-    next(err);
-  }
-});
 
-app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
-});
+export function createApp(prisma){
+  const app = express();
+  app.use(express.json());
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: "Internal server error" });
-});
+  const vehiculeService = createVehiculeService(prisma);
+  const vehiculeController = createVehiculeController(vehiculeService);
+  const vehiculeRouter = createVehiculeRouter(vehiculeController);
 
-export default app;
+  app.get("/health", (req,res) => {
+    res.status(200).json({status: "ok"});
+  });
+
+  app.use("/api/vehicules", vehiculeRouter);
+
+  app.use(errorHandler);
+  
+  return app;
+}
+
