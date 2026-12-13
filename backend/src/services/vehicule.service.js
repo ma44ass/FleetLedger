@@ -1,0 +1,116 @@
+import { VEHICULE_ERRORS } from "../constants/vehicule.constants";
+
+function createServiceError(message,statusCode = 400){
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+}
+
+export function createVehiculeService(prisma){
+
+    //Helper to check the existence of the vehicule
+    async function findExistingVehicule(id, {includeMaintenances = false} = {}){
+        const vehicule = await prisma.vehicule.findUnique({
+            where : {id},    
+            ...(includeMaintenances) 
+            ? {
+                include : {
+                    maintenances: {
+                        orderBy : {dateIntervention : "desc"},
+                    },
+                },
+            } : {}
+        });
+
+        if(!vehicule){
+            throw createServiceError(VEHICULE_ERRORS.VEHICULE_INTROUVABLE,400);
+        }
+
+        return vehicule;
+    }
+
+    async function createVehicule(data){
+        const isArchived = data.statut === "ARCHIVED";
+
+        return prisma.vehicule.create({
+            data : {
+                ...data,
+                archivedAt: isArchived ? new Date() : null,
+            },
+        });
+    }
+
+    async function listVehicules({includeArchived = false, statut} = {}){
+        const where = {};
+
+        if(statut){
+            where.statut = statut;
+        } else if (!includeArchived){
+            where.statut = {not : "ARCHIVED"};
+        }
+
+        return prisma.vehicule.findMany({
+            where,
+            orderBy: {createdAt: "desc"}
+        });
+    }
+
+    async function getVehiculeById(id){
+        return findExistingVehicule(id, {includeMaintenances: true});
+    }
+
+    async function updateVehicule(id,patch){
+        const existing = await findExistingVehicule(id);
+
+        if(existing.statut === "ARCHIVED"){
+            throw createServiceError(VEHICULE_ERRORS.VEHICULE_ARCHIVE_LECTURE_SEULE, 400);
+        }
+
+        if(patch.kilometrage !== undefined && patch.kilometrage < existing.kilometrage){
+            throw createServiceError(VEHICULE_ERRORS.KILOMETRAGE_DIMINUE, 400);
+        }
+
+        const effectiveKilometrage = patch.kilometrage !== undefined ? patch.kilometrage : existing.kilometrage;
+
+        const effectiveProchaineVindangeKm = patch.prochaineVidangeKm !== undefined ? patch.prochaineVidangeKm : existing.prochaineVidangeKm;
+
+        if (effectiveProchaineVindangeKm != null && effectiveProchaineVindangeKm < effectiveKilometrage){
+            throw createServiceError(VEHICULE_ERRORS.VIDANGE_INFERIEURE_KILOMETRAGE, 400);
+        }
+
+        const dataToUpdate = {...patch};
+
+        if(patch.statut === "ARCHIVED" && !existing.archivedAt){
+            dataToUpdate.archivedAt = new Date();
+        }
+
+        return prisma.vehicule.update({
+            where : {id},
+            data : dataToUpdate,
+        });
+    }
+
+    async function archiveVehicule(id){
+        const existing= await findExistingVehicule(id);
+      
+        if(existing.statut === "ARCHIVED"){
+           return existing;
+        }
+
+        return prisma.vehicule.update({
+            where : {id},
+            data : {
+                statut : "ARCHIVED",
+                archivedAt: existing.archivedAt ?? new Date(),
+            },
+        });
+    }
+
+    return {
+        createVehicule,
+        listVehicules,
+        updateVehicule,
+        archiveVehicule
+    }; 
+}
+
