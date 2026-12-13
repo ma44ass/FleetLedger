@@ -20,6 +20,4 @@ export const VEHICULE_ERRORS = {
   VEHICULE_INTROUVABLE: "Véhicule introuvable.",
   IMMATRICULATION_DOUBLON:
     "Un véhicule avec cette immatriculation existe déjà.",
-  VALIDATION_ECHOUEE: "La validation des données a échoué.",
-  ERREUR_SERVEUR: "Erreur interne du serveur.",
 };
