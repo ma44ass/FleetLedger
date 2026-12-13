@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeImmatriculation } from "../utils/immatriculation.js";
 
 import {
   BOITES_VITESSE,
@@ -8,13 +9,6 @@ import {
   VEHICULE_STATUS,
 } from "../constants/vehicule.constants.js";
 
-export function normalizeImmatriculation(raw) {
-  return raw
-    .trim()
-    .replace(/\s+/g, "")
-    .replace(/\s*-\s*/g, "-")
-    .toUpperCase();
-}
 
 const currentYear = new Date().getFullYear();
 
