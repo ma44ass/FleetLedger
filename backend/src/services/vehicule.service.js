@@ -68,7 +68,7 @@ async function updateVehicule(id, patch) {
   }
 
   const parsedPatch = updateVehiculeSchema.parse(patch);
-  console.log({ id, patch, existingKm: existing.kilometrage })
+ 
 
   if (
     parsedPatch.kilometrage !== undefined &&

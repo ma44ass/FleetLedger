@@ -45,15 +45,14 @@ const vehiculeBaseSchema = z.object({
   kilometrage: z.coerce
     .number()
     .int()
-    .min(0, { error: "Le kilométrage doit être supérieur ou égal à 0." })
-    .default(0),
+    .min(0, { error: "Le kilométrage doit être supérieur ou égal à 0." }),
   prochaineVidangeKm: z.coerce
     .number()
     .int()
     .min(0, { error: "Le kilométrage doit être supérieur ou égal à 0." })
     .optional()
     .nullable(),
-  statut: z.enum(VEHICULE_STATUS).default("ACTIVE"),
+  statut: z.enum(VEHICULE_STATUS),
 });
 
 const vidangeErrorConfig = {
@@ -62,25 +61,21 @@ const vidangeErrorConfig = {
   path: ["prochaineVidangeKm"],
 };
 
-export const createVehiculeSchema = vehiculeBaseSchema.refine(
-  (data) =>
-    data.prochaineVidangeKm == null ||
-    data.prochaineVidangeKm >= data.kilometrage,
-  vidangeErrorConfig,
-);
+export const createVehiculeSchema = vehiculeBaseSchema
+  .extend({
+    kilometrage: vehiculeBaseSchema.shape.kilometrage.default(0),
+    statut: vehiculeBaseSchema.shape.statut.default("ACTIVE"),
+  })
+  .refine(
+    (data) =>
+      data.prochaineVidangeKm == null ||
+      data.prochaineVidangeKm >= data.kilometrage,
+    vidangeErrorConfig,
+  );
 
-const updateKilometrageSchema = z.coerce
-  .number()
-  .int()
-  .min(0, { error: "Le kilométrage doit être supérieur ou égal à 0." })
-  .optional();
 
 export const updateVehiculeSchema = vehiculeBaseSchema
-  .omit({ kilometrage: true })
   .partial()
-  .extend({
-    kilometrage: updateKilometrageSchema,
-  })
   .refine(
     (data) =>
       data.prochaineVidangeKm == null ||
