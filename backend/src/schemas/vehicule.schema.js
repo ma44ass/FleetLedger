@@ -72,3 +72,14 @@ export const updateVehiculeSchema = createVehiculeSchema.partial();
 export const vehiculeIdParamSchema = z.object({
   id: z.uuid({ error: "L'identifiant du véhicule (UUID) est invalide." }),
 });
+
+const booleanQueryParam = z
+  .union([z.boolean(), z.enum(["true", "false"])])
+  .transform((val) => val === true || val === "true")
+  .optional()
+  .default(false);
+
+export const listVehiculesQuerySchema = z.object({
+  includeArchived: booleanQueryParam,
+  statut: z.enum(VEHICULE_STATUTS).optional(),
+});
