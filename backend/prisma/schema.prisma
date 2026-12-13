@@ -31,25 +31,39 @@ enum VehiculeStatut {
   ARCHIVED
 }
 
+enum TypeMaintenance {
+  VIDANGE
+  PNEUS
+  FREINS
+  BATTERIE
+  DISTRIBUTION
+  CLIMATISATION
+  VISITE_TECHNIQUE
+  ASSURANCE
+  VIGNETTE
+  REPARATION
+  AUTRE
+}
+
 model Vehicule {
-  id  String  @id @default(uuid())
-  immatriculation String  @unique
-  marque  String
-  modele  String
-  annee Int
-  couleur String?
-  carburant Carburant
-  boiteVitesse  BoiteVitesse
-  etatAchat EtatAchat @map("etat_achat")
-  dateAchat DateTime  @map("date_achat")
-  garantieExpireLe  DateTime? @map("garantie_expire_le")
-  assuranceExpireLe DateTime @map("assurance_expire_le")
-  kilometrage Int @default(0)
-  prochaineVidangeKm  Int?  @map("prochaine_vidange_km")
-  statut  VehiculeStatut  @default(ACTIVE)
-  archivedAt  DateTime? @map("archived_at")
-  createdAt DateTime  @default(now())  @map("created_at")
-  updatedAt DateTime  @updatedAt  @map("updated_at")
+  id                 String         @id @default(uuid())
+  immatriculation    String         @unique
+  marque             String
+  modele             String
+  annee              Int
+  couleur            String?
+  carburant          Carburant
+  boiteVitesse       BoiteVitesse
+  etatAchat          EtatAchat      @map("etat_achat")
+  dateAchat          DateTime       @map("date_achat")
+  garantieExpireLe   DateTime?      @map("garantie_expire_le")
+  assuranceExpireLe  DateTime       @map("assurance_expire_le")
+  kilometrage        Int            @default(0)
+  prochaineVidangeKm Int?           @map("prochaine_vidange_km")
+  statut             VehiculeStatut @default(ACTIVE)
+  archivedAt         DateTime?      @map("archived_at")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
 
   maintenances Maintenance[]
 
@@ -59,18 +73,22 @@ model Vehicule {
 }
 
 model Maintenance {
-  id  String  @id @default(uuid())
-  vehiculeId  String  @map("vehicule_id")
-  vehicule  Vehicule @relation(fields:[vehiculeId], references : [id], onDelete: Restrict)
-  type String
-  dateIntervention  DateTime  @map("date_intervention")
-  kilometrageIntervention Int @map("kilometrage_intervention")
-  cout  Decimal @default(0)
-  notes String?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id                      String          @id @default(uuid())
+  vehiculeId              String          @map("vehicule_id")
+  vehicule                Vehicule        @relation(fields: [vehiculeId], references: [id], onDelete: Restrict)
+  type                    TypeMaintenance
+  sousType                String?         @map("sous_type")
+  dateIntervention        DateTime        @map("date_intervention")
+  dateEcheance            DateTime?       @map("date_echeance")
+  kilometrageIntervention Int             @map("kilometrage_intervention")
+  cout                    Decimal         @default(0)
+  notes                   String?
+  createdAt               DateTime        @default(now()) @map("created_at")
+  updatedAt               DateTime        @updatedAt @map("updated_at")
 
   @@index([vehiculeId])
+  @@index([type])
   @@index([dateIntervention])
+  @@index([dateEcheance])
   @@map("maintenances")
 }
