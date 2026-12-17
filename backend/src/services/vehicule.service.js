@@ -11,9 +11,9 @@ export function createVehiculeService(prisma) {
   //Helper to check the existence of the vehicule
   async function findExistingVehicule(
     id,
-    { includeMaintenances = false } = {},
+    { includeMaintenances = false, client = prisma } = {},
   ) {
-    const vehicule = await prisma.vehicule.findUnique({
+    const vehicule = await client.vehicule.findUnique({
       where: { id },
       ...(includeMaintenances
         ? {
@@ -27,7 +27,7 @@ export function createVehiculeService(prisma) {
     });
 
     if (!vehicule) {
-      throw createServiceError(VEHICULE_ERRORS.VEHICULE_INTROUVABLE, 400);
+      throw createServiceError(VEHICULE_ERRORS.VEHICULE_INTROUVABLE, 404);
     }
 
     return vehicule;
@@ -120,13 +120,28 @@ export function createVehiculeService(prisma) {
     if (existing.statut === "ARCHIVED") {
       return existing;
     }
+    const archivedAt = new Date();
 
-    return prisma.vehicule.update({
-      where: { id },
-      data: {
-        statut: "ARCHIVED",
-        archivedAt: existing.archivedAt ?? new Date(),
-      },
+    return prisma.$transaction(async (tx) => {
+      const updatedVehicule = await tx.vehicule.update({
+        where: { id },
+        data: {
+          statut: "ARCHIVED",
+          archivedAt,
+        },
+      });
+
+      await tx.maintenance.updateMany({
+        where: {
+          vehiculeId: existing.id,
+          statut: { not: "ARCHIVED" },
+        },
+        data: {
+          statut: "ARCHIVED",
+          archivedAt,
+        },
+      });
+      return updatedVehicule;
     });
   }
 

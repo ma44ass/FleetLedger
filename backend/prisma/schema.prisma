@@ -45,6 +45,11 @@ enum TypeMaintenance {
   AUTRE
 }
 
+enum MaintenanceStatut {
+  ACTIVE
+  ARCHIVED
+}
+
 model Vehicule {
   id                 String         @id @default(uuid())
   immatriculation    String         @unique
@@ -73,18 +78,20 @@ model Vehicule {
 }
 
 model Maintenance {
-  id                      String          @id @default(uuid())
-  vehiculeId              String          @map("vehicule_id")
-  vehicule                Vehicule        @relation(fields: [vehiculeId], references: [id], onDelete: Restrict)
+  id                      String            @id @default(uuid())
+  vehiculeId              String            @map("vehicule_id")
+  vehicule                Vehicule          @relation(fields: [vehiculeId], references: [id], onDelete: Restrict)
   type                    TypeMaintenance
-  sousType                String?         @map("sous_type")
-  dateIntervention        DateTime        @map("date_intervention")
-  dateEcheance            DateTime?       @map("date_echeance")
-  kilometrageIntervention Int             @map("kilometrage_intervention")
-  cout                    Decimal         @default(0)
+  sousType                String?           @map("sous_type")
+  dateIntervention        DateTime          @map("date_intervention")
+  dateEcheance            DateTime?         @map("date_echeance")
+  kilometrageIntervention Int               @map("kilometrage_intervention")
+  cout                    Decimal           @default(0)
   notes                   String?
-  createdAt               DateTime        @default(now()) @map("created_at")
-  updatedAt               DateTime        @updatedAt @map("updated_at")
+  createdAt               DateTime          @default(now()) @map("created_at")
+  updatedAt               DateTime          @updatedAt @map("updated_at")
+  statut                  MaintenanceStatut @default(ACTIVE)
+  archivedAt              DateTime?
 
   @@index([vehiculeId])
   @@index([type])
