@@ -1,8 +1,8 @@
 import {
   DEFAULT_VIDANGE_INTERVAL_KM,
   MAINTENANCE_ERRORS,
-} from "../constants/maintenance.constants";
-import { VEHICULE_ERRORS } from "../constants/vehicule.constants";
+} from "../constants/maintenance.constants.js";
+import { VEHICULE_ERRORS } from "../constants/vehicule.constants.js";
 
 import { prisma } from "../db/prisma.js";
 
@@ -271,7 +271,7 @@ export async function getMaintenanceByid(id) {
   });
 
   if (!maintenance) {
-    throw createServiceError(MAINTENANCE_ERRORS?.MAINTENANCE_INTROUVABLE, 404);
+    throw createServiceError(MAINTENANCE_ERRORS.MAINTENANCE_INTROUVABLE, 404);
   }
 
   return serializeMaintenance(maintenance);
@@ -315,7 +315,7 @@ export async function updateMaintenance(id, data) {
       vidange.nextVidangeKm ?? existing.vehicule.prochaineVidangeKm;
     assertValidVidangeTarget(candidateNextVidange, effectiveKm);
 
-    const updateMaintenance = await tx.maintenance.update({
+    const updatedMaintenance = await tx.maintenance.update({
       where: { id },
       data: buildMaintenanceUpdateData(data),
       include: {
@@ -325,13 +325,13 @@ export async function updateMaintenance(id, data) {
       },
     });
 
-    updateMaintenance.vehicule = await syncVehiculeAfterMaintenance(tx, {
+    updatedMaintenance.vehicule = await syncVehiculeAfterMaintenance(tx, {
       vehicule: existing.vehicule,
       km: effectiveKm,
       vidange,
     });
 
-    return serializeMaintenance(updateMaintenance, {
+    return serializeMaintenance(updatedMaintenance, {
       prochaineVidangeCalculee: vidange.prochaineVidangeCalculee,
     });
   });
