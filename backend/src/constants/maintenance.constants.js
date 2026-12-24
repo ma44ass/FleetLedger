@@ -53,6 +53,8 @@ export const MAINTENANCE_SOUS_TYPE_SUGGESTIONS = {
   AUTRE: ["Diagnostic électronique", "Nettoyage / entretien général"],
 };
 
+export const MAINTENANCE_STATUS = ["ACTIVE", "ARCHIVED"]
+
 export const MAINTENANCE_ERRORS = {
   MAINTENANCE_INTROUVABLE: "Intervention de maintenance introuvable.",
   PROCHAINE_VIDANGE_TYPE_INVALIDE:

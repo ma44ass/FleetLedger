@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   MAINTENANCE_TYPES,
   MAINTENANCE_ERRORS,
+  MAINTENANCE_STATUS,
 } from "../constants/maintenance.constants.js";
 import {
   PLATE_REGEX,
@@ -141,6 +142,7 @@ export const listMaintenancesQuerySchema = z
       })
       .optional(),
     type: z.enum(MAINTENANCE_TYPES).optional(),
+    statut: z.enum(MAINTENANCE_STATUS).optional(),
     dateFrom: optionalCoercedDate("La date de début (dateFrom) est invalide."),
     dateTo: optionalCoercedDate("La date de fin (dateTo) est invalide."),
     echeanceBefore: optionalCoercedDate(
@@ -149,6 +151,17 @@ export const listMaintenancesQuerySchema = z
     echeanceAfter: optionalCoercedDate(
       "La date d'échéance minimale (echeanceAfter) est invalide.",
     ),
+    page: z.coerce
+      .number()
+      .int({ error: "Le numéro de page doit être un entier." })
+      .min(1, { error: "Le numéro de page doit être supérieur ou égal à 1." })
+      .default(1),
+    limit: z.coerce
+      .number()
+      .int({ error: "La limite doit être un entier." })
+      .min(1, { error: "La limite doit être supérieure ou égale à 1." })
+      .max(100, { error: "La limite ne doit pas dépasser 100." })
+      .default(20),
   })
   .refine(
     (data) =>
