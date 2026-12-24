@@ -361,6 +361,7 @@ export async function archiveMaintenance(id){
     where: {id},
     data : {
       statut: "ARCHIVED",
+      archivedAt: new Date(),
     },
     include : {
       vehicule : {
