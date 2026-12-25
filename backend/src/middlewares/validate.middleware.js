@@ -13,8 +13,7 @@ export function validateRequest(schemas = {}) {
         req.validated.query = schemas.query.parse(req.query);
       }
 
-      return(next);
-
+      return next();
     } catch (error) {
       return next(error);
     }
